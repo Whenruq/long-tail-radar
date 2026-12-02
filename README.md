@@ -58,13 +58,19 @@ data/fixture-snapshot.json   sample data for offline tests (clearly marked fixtu
 test/score-check.mjs         determinism, hand-computed score, clamp checks
 ```
 
-## What still needs a live key
+## Live data status
 
-The code is written against the public CoinGecko API documentation and the category id `solana-ecosystem` was confirmed against `/coins/categories/list`. Still to verify once the hackathon's free Analyst key is claimed:
+Verified live on **2026-12-02** with a CoinGecko Demo API key (through the `custom.coingecko` connector helper, `~/workspace/custom-connectors/custom.coingecko/bin/coingecko.py`):
 
-- That the claimed key authenticates against `pro-api.coingecko.com` with `x-cg-pro-api-key` (if the claim issues a Demo key instead, set `COINGECKO_PLAN=demo`).
-- The exact `/coins/{id}` response shape for `genesis_date` on the Analyst plan (the enrichment path is written from the documented shape and degrades to "age unknown" on any failure).
-- Live rate limits and page counts for the full Solana ecosystem category.
+- `GET /ping` returned HTTP 200.
+- `GET /coins/markets?category=solana-ecosystem` returned real token data; the category id was also confirmed against `/coins/categories/list` (858 categories).
+- A full snapshot pull (8 pages × 250, the fetch cap) sealed **2,000 tokens** with positive market cap to `data/snapshot.json`, and `npm run build` produced a live 2,000-row board (top rows: Tether, USDC, Solana). The Demo key authenticates against `api.coingecko.com` with the `x-cg-demo-api-key` header, so set `COINGECKO_PLAN=demo` when fetching with it.
+- Eight paged calls spaced 2.5 s apart completed without a 429; the category has at least 2,000 tokens, so the 8-page cap is the binding limit, not the rate limit.
+
+Still unverified:
+
+- The exact `/coins/{id}` response shape for `genesis_date` (the optional age-enrichment path is written from the documented shape and degrades to "age unknown" on any failure).
+- Whether an Analyst-plan key authenticates against `pro-api.coingecko.com` with `x-cg-pro-api-key` (the code supports it via `COINGECKO_PLAN=pro`, but only the Demo plan has been exercised live).
 
 ## License
 
