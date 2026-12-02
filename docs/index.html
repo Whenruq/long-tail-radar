@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long Tail Radar — Solana ecosystem tokens, ranked</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #121a22;
+    --panel-2: #18222c;
+    --text: #e6edf3;
+    --muted: #8b98a5;
+    --accent: #14f195;
+    --accent-2: #9945ff;
+    --up: #2ecc71;
+    --down: #e74c3c;
+    --border: #22303d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    padding: 20px 16px 8px;
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h1 .grad {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sub { color: var(--muted); font-size: 13px; margin: 0; }
+  .banner {
+    max-width: 880px;
+    margin: 10px auto 0;
+    padding: 8px 16px;
+    background: #2a2113;
+    border: 1px solid #6b5518;
+    border-radius: 8px;
+    color: #f0d48a;
+    font-size: 13px;
+    display: none;
+  }
+  .banner.show { display: block; }
+  main { max-width: 880px; margin: 0 auto; padding: 12px 16px 32px; }
+  .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 8px 0 12px;
+  }
+  .controls input, .controls select {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+  .controls input { flex: 1 1 160px; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; min-width: 640px; background: var(--panel); }
+  th, td { padding: 9px 10px; text-align: right; white-space: nowrap; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border-bottom: 1px solid var(--border); }
+  td { border-bottom: 1px solid #1a2631; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: none; }
+  th:nth-child(2), td:nth-child(2) { text-align: left; }
+  .rank { color: var(--muted); }
+  .name { font-weight: 600; }
+  .sym { color: var(--muted); font-size: 12px; margin-left: 6px; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+  .score { font-weight: 700; color: var(--accent); }
+  .signal {
+    display: inline-block;
+    width: 44px; height: 6px;
+    background: #22303d;
+    border-radius: 3px;
+    vertical-align: middle;
+    overflow: hidden;
+  }
+  .signal i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+  .model {
+    margin-top: 16px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .model code { color: var(--text); }
+  .model h2 { font-size: 14px; margin: 0 0 6px; color: var(--text); }
+  footer { max-width: 880px; margin: 0 auto; padding: 0 16px 28px; color: var(--muted); font-size: 12px; }
+  .empty { padding: 24px; text-align: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="grad">Long Tail Radar</span></h1>
+  <p class="sub">Solana ecosystem tokens ranked by a transparent momentum, liquidity and maturity model. Data: CoinGecko API.</p>
+  <p class="sub" id="meta">Loading board…</p>
+</header>
+<div class="banner" id="fixtureBanner">Showing bundled fixture data (sample numbers, not live). Run <code>npm run fetch</code> with a CoinGecko API key, then <code>npm run build</code>, to publish the live board.</div>
+<main>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Filter by name or symbol…" aria-label="Filter tokens">
+    <select id="band" aria-label="Market cap band">
+      <option value="">All bands</option>
+      <option value="large">Large (≥ $1B)</option>
+      <option value="mid">Mid ($100M–$1B)</option>
+      <option value="small">Small (&lt; $100M)</option>
+    </select>
+    <select id="sort" aria-label="Sort order">
+      <option value="score">Sort: score</option>
+      <option value="market_cap_usd">Sort: market cap</option>
+      <option value="volume_24h_usd">Sort: volume 24h</option>
+      <option value="change_7d_pct">Sort: change 7d</option>
+    </select>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Token</th><th>Price</th><th>Market cap</th><th>Volume 24h</th><th>7d</th><th>Signal</th><th>Score</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>No tokens match the filter.</div>
+  </div>
+  <section class="model" id="modelBox"></section>
+</main>
+<footer>
+  Scores are a reading aid, not financial advice. The model is deterministic: same snapshot in, same board out.
+  Built for the Long Tail: CoinGecko API Hackathon on Solana (Analytics, Data &amp; Media track).
+</footer>
+
+<script src="data.js"></script>
+<script type="module">
+  const fmtUsd = (n) => {
+    if (n === null || n === undefined) return '—';
+    const abs = Math.abs(n);
+    if (abs >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
+    if (abs >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
+    if (abs >= 1e3) return `$${(n / 1e3).toFixed(1)}K`;
+    return `$${n.toFixed(2)}`;
+  };
+  const fmtPrice = (n) => {
+    if (n === null || n === undefined) return '—';
+    if (n >= 1) return `$${n.toFixed(2)}`;
+    if (n >= 0.01) return `$${n.toFixed(4)}`;
+    return `$${n.toPrecision(3)}`;
+  };
+  const fmtPct = (n) => (n === null || n === undefined ? '—' : `${n >= 0 ? '+' : ''}${n.toFixed(1)}%`);
+
+  async function loadRadar() {
+    if (window.RADAR) return window.RADAR;
+    const res = await fetch('board.json');
+    if (!res.ok) throw new Error(`board.json HTTP ${res.status}`);
+    return res.json();
+  }
+
+  const radar = await loadRadar().catch((err) => {
+    document.getElementById('meta').textContent = `Could not load the board: ${err.message}`;
+    return null;
+  });
+
+  if (radar) {
+    document.getElementById('meta').textContent =
+      `Board as of ${radar.as_of} · ${radar.board_size} tokens ranked of ${radar.scanned} scanned · model ${radar.model_version} · ${radar.source}`;
+    if (radar.fixture) document.getElementById('fixtureBanner').classList.add('show');
+
+    const m = radar.model;
+    document.getElementById('modelBox').innerHTML = `
+      <h2>How the score works</h2>
+      <p><code>score = market cap × liquidity × momentum × maturity</code></p>
+      <p>Liquidity: 24h turnover (volume ÷ market cap) measured against the median turnover of the token's
+      market-cap band (≥ ${m.peer_min_samples} peers, else the global median ${radar.global_peer_turnover}), clamped to
+      [${m.liquidity_floor}, ${m.liquidity_cap}]. Momentum: blended 7d/30d price change
+      (${m.blend_7d}·7d + ${m.blend_30d}·30d), clamped to [${m.momentum_floor}%, +${m.momentum_cap}%], weighted ×${m.momentum_weight}.
+      Maturity: ${m.maturity_floor} → ${m.maturity_floor + m.maturity_range} over ${m.maturity_days} days of token age
+      (unknown age counts as ${m.unknown_age_days} days). No token is special-cased; every row is scored by the same function.</p>`;
+
+    const rowsEl = document.getElementById('rows');
+    const emptyEl = document.getElementById('empty');
+    const qEl = document.getElementById('q');
+    const bandEl = document.getElementById('band');
+    const sortEl = document.getElementById('sort');
+
+    function render() {
+      const q = qEl.value.trim().toLowerCase();
+      const band = bandEl.value;
+      const sortKey = sortEl.value;
+      const rows = radar.rows
+        .filter((r) => (!band || r.band === band) && (!q || r.name.toLowerCase().includes(q) || r.symbol.toLowerCase().includes(q)))
+        .sort((a, b) => (b[sortKey] ?? -Infinity) - (a[sortKey] ?? -Infinity));
+      rowsEl.innerHTML = rows
+        .map(
+          (r, i) => `<tr>
+            <td class="rank">${i + 1}</td>
+            <td><span class="name">${r.name}</span><span class="sym">${r.symbol}</span></td>
+            <td>${fmtPrice(r.price_usd)}</td>
+            <td>${fmtUsd(r.market_cap_usd)}</td>
+            <td>${fmtUsd(r.volume_24h_usd)}</td>
+            <td class="${(r.change_7d_pct ?? 0) >= 0 ? 'up' : 'down'}">${fmtPct(r.change_7d_pct)}</td>
+            <td><span class="signal"><i style="width:${r.signal_score}%"></i></span> ${r.signal_score}</td>
+            <td class="score">${fmtUsd(r.score)}</td>
+          </tr>`,
+        )
+        .join('');
+      emptyEl.hidden = rows.length > 0;
+    }
+    for (const el of [qEl, bandEl, sortEl]) el.addEventListener('input', render);
+    render();
+  }
+</script>
+</body>
+</html>
