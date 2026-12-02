@@ -4,6 +4,8 @@ A transparent ranking of Solana ecosystem tokens by momentum, liquidity and matu
 
 The board answers a simple question: among the hundreds of tokens in the Solana ecosystem, which ones combine real market size with trading activity and staying power, and which are just large and quiet? Every number on the board comes from one public formula. No token is special-cased, and anyone can rerun the model on the same snapshot and get the same board, byte for byte.
 
+**Live demo:** https://whenruq.github.io/long-tail-radar/ (2,000 Solana ecosystem tokens, data as of 2026-12-02)
+
 ## How it uses the CoinGecko API
 
 - `GET /coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=250&page=N&price_change_percentage=7d,30d` — the token universe: price, market cap, 24h volume, and 7-day / 30-day price change for every Solana ecosystem token, paged until a short page.
@@ -43,7 +45,7 @@ COINGECKO_API_KEY=<key> npm run fetch      # pull a live snapshot from the CoinG
 npm run build                              # rebuild the board from the live snapshot
 ```
 
-`public/` is fully static (one HTML file plus generated `data.js` / `board.json`), so it can be hosted as-is on GitHub Pages or any static host.
+`public/` is fully static (one HTML file plus generated `data.js` / `board.json`), so it can be hosted as-is on GitHub Pages or any static host. `docs/` is a deploy copy of `public/` served by GitHub Pages from this repo (master branch, `/docs` path); after rebuilding the board, copy `public/index.html`, `public/data.js` and `public/board.json` into `docs/` to keep the live demo in sync.
 
 ## Layout
 
@@ -54,6 +56,7 @@ scripts/fetch-snapshot.mjs   seal a live snapshot to data/snapshot.json
 scripts/build-board.mjs      snapshot -> public/board.json + public/data.js
 scripts/serve.mjs            local static preview server
 public/index.html            the dashboard (single file, phone-first, dark)
+docs/                        deploy copy of public/ served by GitHub Pages
 data/fixture-snapshot.json   sample data for offline tests (clearly marked fixture)
 test/score-check.mjs         determinism, hand-computed score, clamp checks
 ```
